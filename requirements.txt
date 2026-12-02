@@ -1,0 +1,2 @@
+grafana-client>=5.1
+grafana-foundation-sdk
