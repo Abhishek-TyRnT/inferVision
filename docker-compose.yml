@@ -11,7 +11,7 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     networks:
       - monitoring
@@ -35,8 +35,10 @@ services:
 
 volumes:
   prometheus-data:
+    external: true
   grafana-data:
+    external: true
 
 networks:
   monitoring:
-    driver: bridge
+    external: true

@@ -25,6 +25,8 @@ from grafana_foundation_sdk.models.common import TimeZoneBrowser
 from grafana_foundation_sdk.models.dashboard import DataSourceRef
 
 
+from dashboards.inference import build_inference_metric_dashboard
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Configure Grafana via its API.")
     p.add_argument("--host", default="localhost", help="Grafana host (default: %(default)s)")
@@ -92,48 +94,10 @@ def ensure_folder(grafana: GrafanaApi, uid: str, title: str) -> None:
         print("folder exists")
 
 
-def build_dashboard(datasource_uid: str) -> dict:
-    ds = DataSourceRef(type_val="prometheus", uid=datasource_uid)
-
-    builder = (
-        Dashboard("Prometheus Overview")
-        .uid("prometheus-overview")
-        .tags(["prometheus", "managed-by-python"])
-        .refresh("30s")
-        .time("now-1h", "now")
-        .timezone(TimeZoneBrowser)
-        .with_row(Row("Overview"))
-        .with_panel(
-            Stat()
-            .title("Targets up")
-            .datasource(ds)
-            .height(6)
-            .span(6)
-            .with_target(PromQuery().ref_id("A").expr("sum(up)").legend_format("up"))
-        )
-        .with_panel(
-            Timeseries()
-            .title("HTTP request rate")
-            .datasource(ds)
-            .height(8)
-            .span(12)
-            .unit("reqps")
-            .with_target(
-                PromQuery()
-                .ref_id("A")
-                .expr("sum by (handler) (rate(prometheus_http_requests_total[5m]))")
-                .legend_format("{{handler}}")
-            )
-        )
-    )
-    # The SDK encoder produces Grafana-compatible JSON; load it back into a dict
-    return json.loads(JSONEncoder(sort_keys=True).encode(builder.build()))
-
-
 def push_dashboard(grafana: GrafanaApi, folder_uid: str, datasource_uid: str) -> None:
     grafana.dashboard.update_dashboard(
         {
-            "dashboard": build_dashboard(datasource_uid),
+            "dashboard": build_inference_metric_dashboard(datasource_uid),
             "folderUid": folder_uid,
             "overwrite": True,
             "message": "Managed by configure_grafana.py",
