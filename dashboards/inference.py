@@ -44,7 +44,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
     #     )
     # )
 
-    builder =( Dashboard("Inference overview")
+    builder =( Dashboard("Inference Latency overview")
         .uid("prometheus-inference-overview")
         .tags(["prometheus", "inference"])
         .refresh("15s")
@@ -105,6 +105,90 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
             PromQuery()
             .ref_id("A")
             .expr("histogram_quantile(0.90, sum by (le) ( rate(vllm:request_time_per_output_token_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("Average inter token latency")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("sum(rate(vllm:inter_token_latency_seconds_sum[5m])) / sum(rate(vllm:inter_token_latency_seconds_count[5m]))")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("Inter token latency(ITL) p95")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.95, sum by (le) ( rate(vllm:inter_token_latency_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("Inter token latency(ITL) p90")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.90, sum by (le) ( rate(vllm:inter_token_latency_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("Average e2e latency")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("sum(rate(vllm:e2e_request_latency_seconds_sum[5m])) / sum(rate(vllm:e2e_request_latency_seconds_count[5m]))")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title(" e2e latency p95")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.95, sum by (le) ( rate(vllm:e2e_request_latency_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("e2e latency p90")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.90, sum by (le) ( rate(vllm:e2e_request_latency_seconds_bucket[5m])) )")
         )
     )
     # The SDK encoder produces Grafana-compatible JSON; load it back into a dict
