@@ -12,38 +12,6 @@ from grafana_foundation_sdk.cog.encoder import JSONEncoder
 def build_inference_metric_dashboard(datasource_uid: str) -> dict:
     ds = DataSourceRef(type_val="prometheus", uid=datasource_uid)
 
-    # builder = (
-    #     Dashboard("Prometheus Overview")
-    #     .uid("prometheus-overview")
-    #     .tags(["prometheus", "managed-by-python"])
-    #     .refresh("30s")
-    #     .time("now-1h", "now")
-    #     .timezone(TimeZoneBrowser)
-    #     .with_row(Row("Overview"))
-    #     .with_panel(
-    #         Stat()
-    #         .title("Targets up")
-    #         .datasource(ds)
-    #         .height(6)
-    #         .span(6)
-    #         .with_target(PromQuery().ref_id("A").expr("sum(up)").legend_format("up"))
-    #     )
-    #     .with_panel(
-    #         Timeseries()
-    #         .title("HTTP request rate")
-    #         .datasource(ds)
-    #         .height(8)
-    #         .span(12)
-    #         .unit("reqps")
-    #         .with_target(
-    #             PromQuery()
-    #             .ref_id("A")
-    #             .expr("sum by (handler) (rate(prometheus_http_requests_total[5m]))")
-    #             .legend_format("{{handler}}")
-    #         )
-    #     )
-    # )
-
     builder =( Dashboard("Inference Latency overview")
         .uid("prometheus-inference-overview")
         .tags(["prometheus", "inference"])
@@ -54,7 +22,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder = builder.with_panel(
         Timeseries()
-        .title("Time take for first token, p95")
+        .title("Time taken for first token, p95")
         .datasource(ds)
         .height(8)
         .span(12)
@@ -68,7 +36,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder = builder.with_panel(
         Timeseries()
-        .title("Time take for first token, p90")
+        .title("Time taken for first token, p90")
         .datasource(ds)
         .height(8)
         .span(12)
@@ -82,7 +50,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder = builder.with_panel(
         Timeseries()
-        .title("Time take for output token, p95")
+        .title("Time taken for output token, p95")
         .datasource(ds)
         .height(8)
         .span(12)
@@ -96,7 +64,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder = builder.with_panel(
         Timeseries()
-        .title("Time take for output token, p90")
+        .title("Time taken for output token, p90")
         .datasource(ds)
         .height(8)
         .span(12)
