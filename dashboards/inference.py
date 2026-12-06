@@ -14,7 +14,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder =( Dashboard("Inference Latency overview")
         .uid("prometheus-inference-overview")
-        .tags(["prometheus", "inference"])
+        .tags(["prometheus", "latency"])
         .refresh("15s")
         .time("now-1h", "now")
         .timezone(TimeZoneBrowser)
@@ -157,6 +157,64 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
             PromQuery()
             .ref_id("A")
             .expr("histogram_quantile(0.90, sum by (le) ( rate(vllm:e2e_request_latency_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("prefill latency p95")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.95, sum by (le) ( rate(vllm:request_prefill_time_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("prefill latency p90")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.90, sum by (le) ( rate(vllm:request_prefill_time_seconds_bucket[5m])) )")
+        )
+    )
+
+    
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("prefill latency p95")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.95, sum by (le) ( rate(vllm:request_decode_time_seconds_bucket[5m])) )")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("prefill latency p90")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("histogram_quantile(0.90, sum by (le) ( rate(vllm:request_decode_time_seconds_bucket[5m])) )")
         )
     )
     # The SDK encoder produces Grafana-compatible JSON; load it back into a dict

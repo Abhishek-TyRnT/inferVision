@@ -27,6 +27,8 @@ from grafana_foundation_sdk.models.dashboard import DataSourceRef
 
 from dashboards.inference import build_inference_metric_dashboard
 from dashboards.health import build_inference_health_dashboard
+from dashboards.throughput import build_inference_throughput_dashboard
+from dashboards.utilization import build_inference_resource_utilization_dashboard
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Configure Grafana via its API.")
@@ -108,6 +110,24 @@ def push_dashboard(grafana: GrafanaApi, folder_uid: str, datasource_uid: str) ->
     grafana.dashboard.update_dashboard(
         {
             "dashboard": build_inference_health_dashboard(datasource_uid),
+            "folderUid": folder_uid,
+            "overwrite": True,
+            "message": "Managed by configure_grafana.py",
+        }
+    )
+
+    grafana.dashboard.update_dashboard(
+        {
+            "dashboard": build_inference_throughput_dashboard(datasource_uid),
+            "folderUid": folder_uid,
+            "overwrite": True,
+            "message": "Managed by configure_grafana.py",
+        }
+    )
+
+    grafana.dashboard.update_dashboard(
+        {
+            "dashboard": build_inference_resource_utilization_dashboard(datasource_uid),
             "folderUid": folder_uid,
             "overwrite": True,
             "message": "Managed by configure_grafana.py",

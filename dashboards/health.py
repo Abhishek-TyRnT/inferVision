@@ -96,4 +96,34 @@ def build_inference_health_dashboard(datasource_uid: str) -> dict:
         )
     )
 
+    
+    #TODO: Put it in scheduling category
+    builder = builder.with_panel(
+        Timeseries()
+        .title("Time spent by requests in waiting phase")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("seconds")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("rate(vllm:request_queue_time_seconds_sum[5m])")
+        )
+    )
+
+    builder = builder.with_panel(
+        Timeseries()
+        .title("No of reqs in waiting phase")
+        .datasource(ds)
+        .height(8)
+        .span(12)
+        .unit("No of requests")
+        .with_target(
+            PromQuery()
+            .ref_id("A")
+            .expr("rate(vllm:request_queue_time_seconds_count[5m])")
+        )
+    )
+
     return json.loads(JSONEncoder(sort_keys=True).encode(builder.build()))
