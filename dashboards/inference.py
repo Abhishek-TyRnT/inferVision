@@ -192,7 +192,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder = builder.with_panel(
         Timeseries()
-        .title("prefill latency p95")
+        .title("decode latency p95")
         .datasource(ds)
         .height(8)
         .span(12)
@@ -206,7 +206,7 @@ def build_inference_metric_dashboard(datasource_uid: str) -> dict:
 
     builder = builder.with_panel(
         Timeseries()
-        .title("prefill latency p90")
+        .title("decode latency p90")
         .datasource(ds)
         .height(8)
         .span(12)
