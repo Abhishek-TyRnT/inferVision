@@ -41,7 +41,7 @@ def build_inference_resource_utilization_dashboard(datasource_uid: str) -> dict:
             .with_target(
                 PromQuery()
                 .ref_id("A")
-                .expr("rate(vllm:kv_cache_usage_perc[5m]) * 100")
+                .expr("vllm:kv_cache_usage_perc * 100")
             )
     )
 
